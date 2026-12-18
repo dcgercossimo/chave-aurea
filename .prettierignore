@@ -1,0 +1,10 @@
+# Saídas geradas
+/.next/
+/out/
+/build/
+/coverage/
+/next-env.d.ts
+
+# Skills instaladas
+/.agents/skills/
+/.claude/skills/

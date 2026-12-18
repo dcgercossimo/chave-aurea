@@ -7,11 +7,14 @@
 - O `README.md` descreve o projeto como um sistema para registro de sessão, sem detalhar requisitos ou comportamento.
 - A aplicação inicial possui uma página estática com o nome, a descrição do projeto e um aviso de que está em desenvolvimento. O registro de sessão ainda não foi implementado.
 - `npm ci` instala as dependências; `npm run dev` inicia o servidor de desenvolvimento; `npm run build` compila a aplicação; `npm start` inicia a versão de produção.
-- Não há comandos de lint ou testes automatizados definidos.
+- `npm run lint` executa o ESLint pela CLI. Não há comandos de testes automatizados definidos.
+- `npm run format` aplica a formatação do Prettier e `npm run format:check` verifica a formatação.
 
 ## Arquitetura e decisões
 
 - Next.js 16.5.3 (LTS ativa), React e React DOM 19.3.1, com App Router, componentes de servidor e JavaScript. O projeto exige Node.js 20.9 ou superior; a validação foi feita com Node.js 24.22.2.
+- Lint com configuração plana e o preset oficial `eslint-config-next/core-web-vitals` na versão 16.5.3. O projeto usa ESLint 9.39.5, pois `eslint-plugin-import`, `eslint-plugin-jsx-a11y` e `eslint-plugin-react` instalados pelo preset ainda declaram suporte até a versão 9. Essa linha do ESLint está fora de manutenção. As dependências de lint exigem Node.js 20.19+ na série 20, 22.13+ na série 22 ou 24+.
+- Prettier 3.10.3 usa as opções padrão. A configuração `eslint-config-prettier/flat` é aplicada após o preset do Next.js para evitar conflitos de regras de estilo. A formatação exclui saídas geradas e conteúdo das skills instaladas.
 - A estrutura inicial foi mantida mínima, sem banco de dados, bibliotecas de interface ou configuração adicional. Os requisitos e a persistência ainda não foram definidos.
 - O projeto possui licença MIT em `LICENSE`.
 - A memória persistente fica neste arquivo. `AGENTS.md` orienta sua consulta no início das tarefas e sua atualização ao final, além de exigir a verificação do código e do histórico Git. Essa atualização depende do agente seguir as instruções; não há hook ou serviço automático configurado.
@@ -20,6 +23,8 @@
 
 - `README.md`: nome e descrição breve do projeto.
 - `package.json` e `package-lock.json`: dependências e comandos npm.
+- `eslint.config.mjs`: preset de lint do Next.js, integração com Prettier e exclusões para arquivos e diretórios gerados.
+- `.prettierrc.json` e `.prettierignore`: configuração de formatação e suas exclusões.
 - `app/layout.js` e `app/page.js`: layout raiz, metadados e página inicial.
 - `.gitignore`: padrões para dependências, builds, caches, arquivos de ambiente e outras saídas locais.
 - `LICENSE`: licença MIT.
@@ -47,4 +52,7 @@
 - 2026-12-18 — Adicionado aviso de desenvolvimento em `app/page.js`; resposta HTTP 200 do servidor de desenvolvimento confirmou o texto na página.
 - 2026-12-18 — Revisados os arquivos da aplicação e executado novamente o build de produção antes do commit na `main`; consulte o histórico Git para o resultado do commit e da publicação.
 - 2026-12-18 — Carregada a skill Vercel React Best Practices com `npx skills use` e consultadas as regras aplicáveis a `app/layout.js` e `app/page.js` no diretório temporário de suporte. A revisão do código não identificou gargalos que justificassem mudanças. `npm run build` passou e confirmou que a rota `/` é pré-renderizada como conteúdo estático.
+- 2026-12-18 — Configurado o ESLint conforme a documentação do Next.js em `eslint.config.mjs`, `package.json` e `package-lock.json`, com instruções no `README.md`. `npm ci` em cópia temporária e `npm run lint` passaram no Node.js 24.22.2, com zero erros e avisos de lint. Um trecho enviado pela entrada padrão confirmou a aplicação da regra `@next/next/no-html-link-for-pages`. O código de aplicação foi preservado.
+- 2026-12-18 — Configurado o Prettier em `.prettierrc.json` e `.prettierignore`, com scripts npm, instruções no `README.md` e integração em `eslint.config.mjs`. `npm run format` verificou os arquivos e não precisou reescrevê-los. `npm run format:check` e `npm run lint` passaram, e o verificador de configuração do `eslint-config-prettier` não encontrou regras conflitantes.
+- 2026-12-18 — Revisadas as configurações de ESLint e Prettier para publicação na `main`. Reexecutados `npm run lint`, `npm run format:check` e `git diff --check`, todos com sucesso. As versões das dependências já presentes no lockfile foram preservadas.
 - 2027-01-04 — Revisados para publicação na `main` os arquivos da skill instalada e a atualização da memória. O `skills-lock.json` foi validado e o link simbólico em `.claude/skills/` resolveu para o `SKILL.md` em `.agents/skills/`. A verificação do Git apontou espaços finais nos arquivos Markdown distribuídos com a skill, preservados como instalados. O build da aplicação não foi repetido para essa alteração de documentação e configuração.
