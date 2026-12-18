@@ -1,0 +1,23 @@
+# Instruções permanentes de desenvolvimento
+
+Estas instruções se aplicam a todo o repositório.
+
+## Antes de iniciar cada tarefa
+
+1. Leia `PROJECT_MEMORY.md` e consulte as instruções adicionais aplicáveis aos arquivos que serão alterados.
+2. Confira o estado do Git (`git status --short --branch`) e, quando relevante, o histórico (`git log`) e as alterações existentes. Preserve o trabalho do usuário.
+3. Inspecione o código e a configuração atuais antes de planejar ou implementar: a memória e o histórico são referências, não substitutos da verificação. Procure funcionalidades já existentes para evitar implementações duplicadas.
+4. Considere o histórico do Git como registro evolutivo das decisões e mudanças. Consulte commits ou diffs pertinentes quando precisar entender o contexto, sem presumir que uma implementação antiga ainda esteja presente.
+
+## Durante o desenvolvimento
+
+- Respeite as decisões e convenções existentes, salvo quando a tarefa justificar sua alteração. Mantenha as mudanças proporcionais ao pedido.
+- Execute as verificações adequadas às alterações e aos comandos disponíveis no projeto. Registre falhas, limitações e o que não foi testado.
+- Não registre senhas, tokens, dados pessoais ou outros segredos na memória ou no Git.
+
+## Ao concluir cada tarefa
+
+- Atualize `PROJECT_MEMORY.md` automaticamente, antes da resposta final, com o estado resultante e as informações relevantes: funcionalidades, arquivos alterados, decisões arquiteturais, bugs pendentes, próximos passos e validações. Registre também descobertas relevantes de tarefas de investigação; quando não houver mudança ou descoberta, indique isso de forma concisa no histórico.
+- Mantenha o estado atual preciso: revise ou remova informações superadas, diferencie fatos verificados de hipóteses e não apresente bugs ou funcionalidades não confirmados como fatos.
+- Acrescente uma entrada breve e datada ao histórico da memória, com arquivos relevantes e resultado. Não invente hashes de commits; use o histórico do Git para detalhes completos e evite duplicá-lo.
+- Informe ao usuário o que foi feito e as limitações ou verificações relevantes.
