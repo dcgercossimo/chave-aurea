@@ -5,18 +5,22 @@
 ## Objetivo e estado atual
 
 - O `README.md` descreve o projeto como um sistema para registro de sessão, sem detalhar requisitos ou comportamento.
-- Na análise inicial não havia código de aplicação, dependências, configuração de execução, testes ou funcionalidades implementadas no repositório.
-- Não há comandos de instalação, execução, lint ou teste definidos no projeto até o momento.
+- A aplicação inicial possui uma página estática com o nome, a descrição do projeto e um aviso de que está em desenvolvimento. O registro de sessão ainda não foi implementado.
+- `npm ci` instala as dependências; `npm run dev` inicia o servidor de desenvolvimento; `npm run build` compila a aplicação; `npm start` inicia a versão de produção.
+- Não há comandos de lint ou testes automatizados definidos.
 
 ## Arquitetura e decisões
 
-- A arquitetura, a tecnologia de aplicação, o armazenamento e os requisitos ainda não foram definidos nos arquivos analisados. O `.gitignore` contém padrões para Node.js, Next.js e outras ferramentas, mas isso não comprova sua adoção.
+- Next.js 16.5.3 (LTS ativa), React e React DOM 19.3.1, com App Router, componentes de servidor e JavaScript. O projeto exige Node.js 20.9 ou superior; a validação foi feita com Node.js 24.22.2.
+- A estrutura inicial foi mantida mínima, sem banco de dados, bibliotecas de interface ou configuração adicional. Os requisitos e a persistência ainda não foram definidos.
 - O projeto possui licença MIT em `LICENSE`.
 - A memória persistente fica neste arquivo. `AGENTS.md` orienta sua consulta no início das tarefas e sua atualização ao final, além de exigir a verificação do código e do histórico Git. Essa atualização depende do agente seguir as instruções; não há hook ou serviço automático configurado.
 
 ## Arquivos principais
 
 - `README.md`: nome e descrição breve do projeto.
+- `package.json` e `package-lock.json`: dependências e comandos npm.
+- `app/layout.js` e `app/page.js`: layout raiz, metadados e página inicial.
 - `.gitignore`: padrões para dependências, builds, caches, arquivos de ambiente e outras saídas locais.
 - `LICENSE`: licença MIT.
 - `AGENTS.md`: instruções permanentes para desenvolvimento e manutenção da memória.
@@ -24,16 +28,20 @@
 
 ## Bugs e limitações conhecidos
 
-- Nenhum bug de aplicação foi confirmado; ainda não há aplicação para testar. A ausência de bugs não foi demonstrada.
+- Nenhum bug de aplicação foi confirmado; a ausência de bugs não foi demonstrada.
 - Funcionalidades, regras de negócio e critérios de aceitação para o registro de sessão ainda precisam ser definidos.
 
 ## Próximos passos
 
 - Definir requisitos, fluxo de uso e critérios de aceitação do sistema com base nas necessidades do projeto.
-- Definir arquitetura, tecnologias, persistência e verificações conforme os requisitos antes de implementar a aplicação.
+- Definir persistência e verificações conforme os requisitos antes de implementar o registro de sessão.
 
 ## Histórico resumido
 
 - 2026-12-17 — Commit inicial `7f2fcab` (`Initial commit`): adicionou `.gitignore`, `LICENSE` e `README.md`.
 - 2026-12-18 — Configurada a memória inicial com `AGENTS.md` e `PROJECT_MEMORY.md`; analisados os arquivos e o histórico existentes. Nenhum código de aplicação foi encontrado. Os dois arquivos de memória foram criados na cópia de trabalho; consulte o Git para seu estado de versionamento atual.
 - 2026-12-18 — Revisados os arquivos de memória e o estado do Git para seu versionamento na branch `main`; consulte o histórico Git para o resultado do commit e da publicação.
+- 2026-12-18 — Criada a estrutura mínima Next.js com App Router em `app/`, dependências e comandos em `package.json` e `package-lock.json`, e instruções no `README.md`. Build de produção passou; a página respondeu HTTP 200 com idioma, título e conteúdo esperados; `npm audit --omit=dev` não apontou vulnerabilidades. Não há testes automatizados ou lint configurados.
+- 2026-12-18 — Servidor de desenvolvimento iniciado em `http://127.0.0.1:3000/`; solicitada a abertura no navegador padrão do Windows e confirmada resposta HTTP 200. O `next dev` acrescentou blocos automáticos ao `AGENTS.md`, removidos após a inicialização para preservar o arquivo anterior; podem reaparecer em futuras inicializações.
+- 2026-12-18 — Adicionado aviso de desenvolvimento em `app/page.js`; resposta HTTP 200 do servidor de desenvolvimento confirmou o texto na página.
+- 2026-12-18 — Revisados os arquivos da aplicação e executado novamente o build de produção antes do commit na `main`; consulte o histórico Git para o resultado do commit e da publicação.
