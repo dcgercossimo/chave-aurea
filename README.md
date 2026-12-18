@@ -15,12 +15,19 @@ Acesse [http://localhost:3000](http://localhost:3000).
 
 Para executar a versão de produção, use `npm run build` e depois `npm start`.
 
-Para executar o lint e o hook de pre-commit, use Node.js 20.19+ na série 20, 22.13+ na série 22 ou 24+.
+Para executar o lint, os testes e o hook de pre-commit, use Node.js 20.19+ na série 20, 22.13+ na série 22 ou 24+.
 
 ## Formatação
 
 - `npm run format` formata os arquivos do projeto com Prettier.
 - `npm run format:check` verifica a formatação.
+
+## Testes
+
+`npm test` faz o build de produção e usa o Vitest para verificar se a home
+responde com HTTP 200 e exibe “Estamos em desenvolvimento.” e se uma rota
+inexistente responde com HTTP 404. O comando inicia um servidor local em uma
+porta livre e o encerra ao terminar.
 
 ## Pre-commit
 

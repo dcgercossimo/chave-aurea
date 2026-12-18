@@ -1,4 +1,4 @@
-name: ESLint and Prettier
+name: Quality
 
 on: pull_request
 
@@ -53,3 +53,27 @@ jobs:
 
       - name: Check Prettier formatting
         run: npm run format:check
+
+  vitest:
+    name: Vitest
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        env:
+          HUSKY: "0"
+        run: npm ci
+
+      - name: Run Vitest
+        run: npm test
