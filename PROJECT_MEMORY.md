@@ -1,6 +1,6 @@
 # Memória do projeto Chave Áurea
 
-Última atualização: 2026-12-18. Esta memória é um ponto de partida para futuras sessões; confirme o estado atual no código e no Git antes de agir.
+Última atualização: 2027-01-04. Esta memória é um ponto de partida para futuras sessões; confirme o estado atual no código e no Git antes de agir.
 
 ## Objetivo e estado atual
 
@@ -24,6 +24,7 @@
 - `.gitignore`: padrões para dependências, builds, caches, arquivos de ambiente e outras saídas locais.
 - `LICENSE`: licença MIT.
 - `AGENTS.md`: instruções permanentes para desenvolvimento e manutenção da memória.
+- `.agents/skills/vercel-react-best-practices/`, `.claude/skills/vercel-react-best-practices` e `skills-lock.json`: arquivos da skill Vercel React Best Practices, link simbólico para Claude e registro da versão instalada.
 - `PROJECT_MEMORY.md`: estado, decisões, pendências e histórico resumido do projeto.
 
 ## Bugs e limitações conhecidos
@@ -45,3 +46,5 @@
 - 2026-12-18 — Servidor de desenvolvimento iniciado em `http://127.0.0.1:3000/`; solicitada a abertura no navegador padrão do Windows e confirmada resposta HTTP 200. O `next dev` acrescentou blocos automáticos ao `AGENTS.md`, removidos após a inicialização para preservar o arquivo anterior; podem reaparecer em futuras inicializações.
 - 2026-12-18 — Adicionado aviso de desenvolvimento em `app/page.js`; resposta HTTP 200 do servidor de desenvolvimento confirmou o texto na página.
 - 2026-12-18 — Revisados os arquivos da aplicação e executado novamente o build de produção antes do commit na `main`; consulte o histórico Git para o resultado do commit e da publicação.
+- 2026-12-18 — Carregada a skill Vercel React Best Practices com `npx skills use` e consultadas as regras aplicáveis a `app/layout.js` e `app/page.js` no diretório temporário de suporte. A revisão do código não identificou gargalos que justificassem mudanças. `npm run build` passou e confirmou que a rota `/` é pré-renderizada como conteúdo estático.
+- 2027-01-04 — Revisados para publicação na `main` os arquivos da skill instalada e a atualização da memória. O `skills-lock.json` foi validado e o link simbólico em `.claude/skills/` resolveu para o `SKILL.md` em `.agents/skills/`. A verificação do Git apontou espaços finais nos arquivos Markdown distribuídos com a skill, preservados como instalados. O build da aplicação não foi repetido para essa alteração de documentação e configuração.
