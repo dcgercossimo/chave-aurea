@@ -15,9 +15,18 @@ Acesse [http://localhost:3000](http://localhost:3000).
 
 Para executar a versão de produção, use `npm run build` e depois `npm start`.
 
-Para verificar o código com `npm run lint`, use Node.js 20.19+ na série 20, 22.13+ na série 22 ou 24+.
+Para executar o lint e o hook de pre-commit, use Node.js 20.19+ na série 20, 22.13+ na série 22 ou 24+.
 
 ## Formatação
 
 - `npm run format` formata os arquivos do projeto com Prettier.
 - `npm run format:check` verifica a formatação.
+
+## Pre-commit
+
+`npm ci` instala o hook do Husky. A cada commit, o lint-staged roda o ESLint nos
+arquivos JavaScript e TypeScript adicionados com `git add` e verifica a formatação
+dos arquivos preparados que o Prettier suporta.
+
+Se alguma verificação falhar, corrija os arquivos, execute `git add` novamente
+e refaça o commit. Use `npm run format` para aplicar a formatação.

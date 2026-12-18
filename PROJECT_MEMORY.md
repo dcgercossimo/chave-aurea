@@ -9,12 +9,14 @@
 - `npm ci` instala as dependências; `npm run dev` inicia o servidor de desenvolvimento; `npm run build` compila a aplicação; `npm start` inicia a versão de produção.
 - `npm run lint` executa o ESLint pela CLI. Não há comandos de testes automatizados definidos.
 - `npm run format` aplica a formatação do Prettier e `npm run format:check` verifica a formatação.
+- `npm ci` instala o hook de pre-commit por meio do script `prepare`. O hook é executado nos commits locais e verifica os arquivos preparados com `git add`.
 
 ## Arquitetura e decisões
 
 - Next.js 16.5.3 (LTS ativa), React e React DOM 19.3.1, com App Router, componentes de servidor e JavaScript. O projeto exige Node.js 20.9 ou superior; a validação foi feita com Node.js 24.22.2.
 - Lint com configuração plana e o preset oficial `eslint-config-next/core-web-vitals` na versão 16.5.3. O projeto usa ESLint 9.39.5, pois `eslint-plugin-import`, `eslint-plugin-jsx-a11y` e `eslint-plugin-react` instalados pelo preset ainda declaram suporte até a versão 9. Essa linha do ESLint está fora de manutenção. As dependências de lint exigem Node.js 20.19+ na série 20, 22.13+ na série 22 ou 24+.
 - Prettier 3.10.3 usa as opções padrão. A configuração `eslint-config-prettier/flat` é aplicada após o preset do Next.js para evitar conflitos de regras de estilo. A formatação exclui saídas geradas e conteúdo das skills instaladas.
+- O Husky 9.1.7 configura `core.hooksPath` como `.husky/_` e executa `.husky/pre-commit` nos commits. O lint-staged 16.4.0 aplica o ESLint aos arquivos JavaScript e TypeScript preparados e o Prettier em modo `--check` aos formatos suportados. As duas verificações chegam ao fim mesmo se uma falhar e bloqueiam o commit quando há erro.
 - A estrutura inicial foi mantida mínima, sem banco de dados, bibliotecas de interface ou configuração adicional. Os requisitos e a persistência ainda não foram definidos.
 - O projeto possui licença MIT em `LICENSE`.
 - A memória persistente fica neste arquivo. `AGENTS.md` orienta sua consulta no início das tarefas e sua atualização ao final, além de exigir a verificação do código e do histórico Git. Essa atualização depende do agente seguir as instruções; não há hook ou serviço automático configurado.
@@ -22,7 +24,8 @@
 ## Arquivos principais
 
 - `README.md`: nome e descrição breve do projeto.
-- `package.json` e `package-lock.json`: dependências e comandos npm.
+- `package.json` e `package-lock.json`: dependências, comandos npm e configuração do lint-staged no manifesto.
+- `.husky/install.mjs` e `.husky/pre-commit`: instalação do hook via `prepare` e execução do lint-staged. A instalação do hook é pulada quando `NODE_ENV=production`.
 - `eslint.config.mjs`: preset de lint do Next.js, integração com Prettier e exclusões para arquivos e diretórios gerados.
 - `.prettierrc.json` e `.prettierignore`: configuração de formatação e suas exclusões.
 - `app/layout.js` e `app/page.js`: layout raiz, metadados e página inicial.
@@ -56,3 +59,5 @@
 - 2026-12-18 — Configurado o Prettier em `.prettierrc.json` e `.prettierignore`, com scripts npm, instruções no `README.md` e integração em `eslint.config.mjs`. `npm run format` verificou os arquivos e não precisou reescrevê-los. `npm run format:check` e `npm run lint` passaram, e o verificador de configuração do `eslint-config-prettier` não encontrou regras conflitantes.
 - 2026-12-18 — Revisadas as configurações de ESLint e Prettier para publicação na `main`. Reexecutados `npm run lint`, `npm run format:check` e `git diff --check`, todos com sucesso. As versões das dependências já presentes no lockfile foram preservadas.
 - 2027-01-04 — Revisados para publicação na `main` os arquivos da skill instalada e a atualização da memória. O `skills-lock.json` foi validado e o link simbólico em `.claude/skills/` resolveu para o `SKILL.md` em `.agents/skills/`. A verificação do Git apontou espaços finais nos arquivos Markdown distribuídos com a skill, preservados como instalados. O build da aplicação não foi repetido para essa alteração de documentação e configuração.
+- 2027-01-04 — Configurado o pre-commit com Husky e lint-staged em `.husky/`, `package.json` e `package-lock.json`, com instruções no `README.md`. Em clone temporário com Node.js 24.22.2, o Git bloqueou commits com formatação incorreta em JavaScript ou Markdown e com violação de `react-hooks/rules-of-hooks`. Os erros preservaram o índice e a referência `HEAD`. Após corrigir os arquivos, o commit passou nas duas verificações e uma alteração fora do índice foi preservada. O primeiro teste dentro do sandbox omitiu a saída dos subprocessos, recuperada na execução autorizada fora do sandbox. Passaram `npm ci --omit=dev` em clone separado, `npm run lint`, `npm run format:check` e `git diff --check`.
+- 2027-01-04 — Revisadas para publicação na `main` a configuração do pre-commit, as dependências e a documentação. Reexecutadas as verificações de lint, formatação e diff antes do commit.
