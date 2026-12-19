@@ -35,6 +35,14 @@ um banco já inicializado, altere-a também no PostgreSQL.
 
 Para parar o banco e manter os dados, use `docker compose stop`.
 
+`GET /api/v1/status` retorna `timestamp` em UTC no formato ISO 8601,
+`databaseVersion`, `maxConnections` e `openConnections`. A contagem considera
+as conexões de clientes de toda a instância PostgreSQL, inclusive as ociosas e
+a usada pela própria consulta. Quando a consulta falha ou o usuário do banco
+não tem acesso às estatísticas de todas as sessões, a rota retorna HTTP 503.
+Fora do ambiente de desenvolvimento, configure `DATABASE_URL` com um usuário
+com acesso ao papel `pg_read_all_stats`.
+
 ## Formatação
 
 - `npm run format` formata os arquivos do projeto com Prettier.
@@ -42,10 +50,14 @@ Para parar o banco e manter os dados, use `docker compose stop`.
 
 ## Testes
 
-`npm test` faz o build de produção e usa o Vitest para verificar se a home
-responde com HTTP 200 e exibe “Estamos em desenvolvimento.” e se uma rota
-inexistente responde com HTTP 404. O comando inicia um servidor local em uma
-porta livre e o encerra ao terminar.
+Com o PostgreSQL iniciado via `docker compose up -d --wait`, execute `npm test`.
+O comando compila a aplicação e usa o Vitest para testar por HTTP a home, uma
+rota inexistente e `/api/v1/status`. Os testes de status se conectam ao
+PostgreSQL real via TCP e verificam os dados retornados, a mudança na contagem
+de conexões e o HTTP 503 quando o banco rejeita a conexão ou restringe o acesso
+às estatísticas. O Vitest inicia e encerra os servidores Next.js em portas
+locais livres. Os testes carregam os arquivos de ambiente de desenvolvimento
+descritos acima.
 
 ## Pre-commit
 

@@ -13,6 +13,7 @@ Estas instruções se aplicam a todo o repositório.
 
 - Respeite as decisões e convenções existentes, salvo quando a tarefa justificar sua alteração. Mantenha as mudanças proporcionais ao pedido.
 - Execute as verificações adequadas às alterações e aos comandos disponíveis no projeto. Registre falhas, limitações e o que não foi testado.
+- Toda rota da API deve ter cobertura E2E por requisições HTTP à aplicação em execução, com acesso a uma instância real do PostgreSQL e sem mocks do servidor ou do banco.
 - Não registre senhas, tokens, dados pessoais ou outros segredos na memória ou no Git.
 
 ## Ao concluir cada tarefa
