@@ -40,8 +40,10 @@ Para parar o banco e manter os dados, use `docker compose stop`.
 as conexões de clientes de toda a instância PostgreSQL, inclusive as ociosas e
 a usada pela própria consulta. Quando a consulta falha ou o usuário do banco
 não tem acesso às estatísticas de todas as sessões, a rota retorna HTTP 503.
-Fora do ambiente de desenvolvimento, configure `DATABASE_URL` com um usuário
-com acesso ao papel `pg_read_all_stats`.
+No Preview da Vercel, configure `DATABASE_URL` com a URL do PostgreSQL para um
+usuário com acesso ao papel `pg_read_all_stats`. Quando definida, a URL substitui
+as variáveis `POSTGRES_*` e usa TLS por padrão. As opções TLS explícitas da URL
+são respeitadas pelo driver.
 
 ## Formatação
 

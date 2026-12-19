@@ -139,6 +139,30 @@ test("o status retorna o horário e os dados reais do PostgreSQL", async () => {
   }
 }, 20_000);
 
+test("o status prioriza DATABASE_URL sobre as credenciais separadas", async () => {
+  const databaseUrl = new URL("postgresql://127.0.0.1");
+  databaseUrl.hostname = process.env.POSTGRES_HOST ?? "127.0.0.1";
+  databaseUrl.port = process.env.POSTGRES_PORT ?? "5432";
+  databaseUrl.pathname = `/${encodeURIComponent(process.env.POSTGRES_DB)}`;
+  databaseUrl.username = encodeURIComponent(process.env.POSTGRES_USER);
+  databaseUrl.password = encodeURIComponent(process.env.POSTGRES_PASSWORD);
+  databaseUrl.searchParams.set("sslmode", "disable");
+
+  const urlOrigin = await startServer({
+    DATABASE_URL: databaseUrl.href,
+    POSTGRES_DB: randomUUID(),
+    POSTGRES_PASSWORD: randomUUID(),
+  });
+  const response = await fetch(new URL("/api/v1/status", urlOrigin), {
+    signal: AbortSignal.timeout(6_000),
+  });
+
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({
+    databaseVersion: expect.any(String),
+  });
+}, 20_000);
+
 test.each([
   ["o PostgreSQL rejeita a conexão", { POSTGRES_DB: randomUUID() }],
   [
