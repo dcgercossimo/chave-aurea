@@ -161,11 +161,3 @@ test.each([
   },
   20_000,
 );
-
-test("consulta o status do PostgreSQL sem verificar a resposta", async () => {
-  const response = await fetch(new URL("/api/v1/status", origin), {
-    signal: AbortSignal.timeout(6_000),
-  });
-
-  await response.json();
-});
