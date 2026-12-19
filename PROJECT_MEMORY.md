@@ -1,21 +1,23 @@
 # Memória do projeto Chave Áurea
 
-Última atualização: 2027-01-04. Esta memória é um ponto de partida para futuras sessões; confirme o estado atual no código e no Git antes de agir.
+Última atualização: 2026-12-18. Esta memória é um ponto de partida para futuras sessões; confirme o estado atual no código e no Git antes de agir.
 
 ## Objetivo e estado atual
 
 - O `README.md` descreve o projeto como um sistema para registro de sessão, sem detalhar requisitos ou comportamento.
 - A aplicação inicial possui uma página estática com o nome, a descrição do projeto e um aviso de que está em desenvolvimento. O registro de sessão ainda não foi implementado.
 - `npm ci` instala as dependências; `npm run dev` inicia o servidor de desenvolvimento; `npm run build` compila a aplicação; `npm start` inicia a versão de produção.
-- `npm run lint` executa o ESLint pela CLI. Não há comandos de testes automatizados definidos.
+- `npm run lint` executa o ESLint pela CLI. `npm test` faz o build de produção e executa com Vitest os testes HTTP da home e de uma rota inexistente.
 - `npm run format` aplica a formatação do Prettier e `npm run format:check` verifica a formatação.
 - `npm ci` instala o hook de pre-commit por meio do script `prepare`. O hook é executado nos commits locais e verifica os arquivos preparados com `git add`.
+- O workflow de GitHub Actions da `main` executa `npm run lint`, `npm run format:check` e `npm test` em jobs independentes nos pull requests. Os jobs de ESLint e Prettier entraram pelo [PR #1](https://github.com/dcgercossimo/chave-aurea/pull/1), e o de Vitest pelo [PR #2](https://github.com/dcgercossimo/chave-aurea/pull/2).
 
 ## Arquitetura e decisões
 
 - Next.js 16.5.3 (LTS ativa), React e React DOM 19.3.1, com App Router, componentes de servidor e JavaScript. O projeto exige Node.js 20.9 ou superior; a validação foi feita com Node.js 24.22.2.
 - Lint com configuração plana e o preset oficial `eslint-config-next/core-web-vitals` na versão 16.5.3. O projeto usa ESLint 9.39.5, pois `eslint-plugin-import`, `eslint-plugin-jsx-a11y` e `eslint-plugin-react` instalados pelo preset ainda declaram suporte até a versão 9. Essa linha do ESLint está fora de manutenção. As dependências de lint exigem Node.js 20.19+ na série 20, 22.13+ na série 22 ou 24+.
 - Prettier 3.10.3 usa as opções padrão. A configuração `eslint-config-prettier/flat` é aplicada após o preset do Next.js para evitar conflitos de regras de estilo. A formatação exclui saídas geradas e conteúdo das skills instaladas.
+- Vitest 4.1.12 é uma dependência de desenvolvimento. A suíte usa o servidor de produção do Next.js em uma porta dinâmica no loopback e encerra o subprocesso no `afterAll`.
 - O Husky 9.1.7 configura `core.hooksPath` como `.husky/_` e executa `.husky/pre-commit` nos commits. O lint-staged 16.4.0 aplica o ESLint aos arquivos JavaScript e TypeScript preparados e o Prettier em modo `--check` aos formatos suportados. As duas verificações chegam ao fim mesmo se uma falhar e bloqueiam o commit quando há erro.
 - A estrutura inicial foi mantida mínima, sem banco de dados, bibliotecas de interface ou configuração adicional. Os requisitos e a persistência ainda não foram definidos.
 - O projeto possui licença MIT em `LICENSE`.
@@ -28,7 +30,9 @@
 - `.husky/install.mjs` e `.husky/pre-commit`: instalação do hook via `prepare` e execução do lint-staged. A instalação do hook é pulada quando `NODE_ENV=production`.
 - `eslint.config.mjs`: preset de lint do Next.js, integração com Prettier e exclusões para arquivos e diretórios gerados.
 - `.prettierrc.json` e `.prettierignore`: configuração de formatação e suas exclusões.
+- `.github/workflows/quality.yml`: jobs `eslint`, `prettier` e `vitest` em pull requests, cada um com Node.js 24, `npm ci`, `actions/checkout@v7.0.1` e `actions/setup-node@v7.2.0`.
 - `app/layout.js` e `app/page.js`: layout raiz, metadados e página inicial.
+- `tests/routes.test.mjs`: testes HTTP de produção para a home (200 com o aviso de desenvolvimento) e uma rota inexistente (404).
 - `.gitignore`: padrões para dependências, builds, caches, arquivos de ambiente e outras saídas locais.
 - `LICENSE`: licença MIT.
 - `AGENTS.md`: instruções permanentes para desenvolvimento e manutenção da memória.
@@ -61,3 +65,13 @@
 - 2027-01-04 — Revisados para publicação na `main` os arquivos da skill instalada e a atualização da memória. O `skills-lock.json` foi validado e o link simbólico em `.claude/skills/` resolveu para o `SKILL.md` em `.agents/skills/`. A verificação do Git apontou espaços finais nos arquivos Markdown distribuídos com a skill, preservados como instalados. O build da aplicação não foi repetido para essa alteração de documentação e configuração.
 - 2027-01-04 — Configurado o pre-commit com Husky e lint-staged em `.husky/`, `package.json` e `package-lock.json`, com instruções no `README.md`. Em clone temporário com Node.js 24.22.2, o Git bloqueou commits com formatação incorreta em JavaScript ou Markdown e com violação de `react-hooks/rules-of-hooks`. Os erros preservaram o índice e a referência `HEAD`. Após corrigir os arquivos, o commit passou nas duas verificações e uma alteração fora do índice foi preservada. O primeiro teste dentro do sandbox omitiu a saída dos subprocessos, recuperada na execução autorizada fora do sandbox. Passaram `npm ci --omit=dev` em clone separado, `npm run lint`, `npm run format:check` e `git diff --check`.
 - 2027-01-04 — Revisadas para publicação na `main` a configuração do pre-commit, as dependências e a documentação. Reexecutadas as verificações de lint, formatação e diff antes do commit.
+- 2026-12-18 — Criado `.github/workflows/quality.yml` para executar ESLint e Prettier em pull requests. Validados o YAML, o gatilho e os scripts. Em cópia temporária com Node.js 24.22.2, passaram `npm ci` com o cache local, `npm run lint` e `npm run format:check`. A execução no GitHub Actions ainda está pendente.
+- 2026-12-18 — Aberto o PR de teste #1 como rascunho, a partir de `test/ci-lint-format` para `main`. A branch inclui o workflow e dois arquivos de teste isolados em `ci-test/`. Localmente, o ESLint reportou `no-undef` em `eslint.js` e o Prettier reportou formatação incorreta em `prettier.json`. No GitHub Actions, a instalação passou e as duas etapas de verificação terminaram com falha, como esperado.
+- 2026-12-18 — Separados os jobs de ESLint e Prettier em `.github/workflows/quality.yml` e atualizado o PR de teste #1. O YAML, o lint e a formatação passaram localmente na cópia sem os arquivos de teste. No GitHub Actions, a instalação passou em ambos os jobs e cada verificação reportou sua falha intencional. [Execução com dois jobs](https://github.com/dcgercossimo/chave-aurea/actions/runs/50390340166)
+- 2026-12-18 — Removido da branch `test/ci-lint-format` o commit que adicionava `ci-test/eslint.js` e `ci-test/prettier.json`. O PR #1 contém apenas `.github/workflows/quality.yml` e segue aberto como rascunho. A formatação e o lint passaram localmente e nos dois jobs do GitHub Actions. [Execução após a remoção](https://github.com/dcgercossimo/chave-aurea/actions/runs/50393066970)
+- 2026-12-18 — Sincronizada a `main` local com `origin/main` por fast-forward após o merge do PR #1. Confirmado que a branch remota de teste foi excluída e que o workflow versionado é idêntico à cópia local anterior. Passaram `npm run lint`, `npm run format:check` e `git diff --check`. As anotações de memória foram mantidas localmente.
+- 2026-12-18 — Adicionado `npm test` com build de produção e Vitest em `package.json`, `package-lock.json` e `tests/routes.test.mjs`, com instruções no `README.md`. O sandbox bloqueou a abertura da porta local. Na execução autorizada, os dois testes passaram e foi confirmado o encerramento do servidor. Também passaram o lint, a formatação e `git diff --check`.
+- 2026-12-18 — Adicionado o job Vitest em `.github/workflows/quality.yml` no PR de teste #2, aberto como rascunho na branch `test/ci-broken-home`. O aviso de desenvolvimento foi removido de `app/page.js` em um commit isolado dessa branch. Os dois testes passaram na cópia local intacta. No CI do PR, ESLint, Prettier e o build passaram, e o Vitest detectou a ausência intencional do aviso. [Execução do GitHub Actions](https://github.com/dcgercossimo/chave-aurea/actions/runs/50412784243)
+- 2026-12-18 — Removido da branch `test/ci-broken-home` o commit que retirava o aviso de `app/page.js`. O PR #2 foi atualizado com o título e a descrição da integração com Vitest e segue aberto para revisão. Os dois testes passaram localmente, e ESLint, Prettier e Vitest passaram no CI. [Execução após a remoção](https://github.com/dcgercossimo/chave-aurea/actions/runs/50414276289)
+- 2026-12-18 — Mesclado o PR #2 e sincronizada a `main` local com `origin/main` por fast-forward. O conteúdo local do workflow, README, dependências e testes correspondia ao do merge. Passaram `npm test`, `npm run lint`, `npm run format:check` e `git diff --check`. A branch remota `test/ci-broken-home` permanece disponível e a memória segue com alterações locais.
+- 2026-12-18 — Consolidadas neste arquivo as anotações sobre os workflows, os testes e a sincronização da `main`. Antes da publicação, foi confirmado que a branch de teste remanescente já estava integrada à `main` e que não havia pull requests abertos.
