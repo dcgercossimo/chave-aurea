@@ -25,7 +25,7 @@ export async function GET() {
       rows: [status],
     } = await database.query(`
       SELECT statement_timestamp() AS "timestamp",
-             current_setting('server_version') AS "databaseVersion",
+             '0.0.0' AS "databaseVersion",
              current_setting('max_connections')::int AS "maxConnections",
              count(*)::int AS "openConnections"
       FROM pg_catalog.pg_stat_activity
