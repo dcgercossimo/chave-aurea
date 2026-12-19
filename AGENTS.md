@@ -16,6 +16,10 @@ Estas instruções se aplicam a todo o repositório.
 - Toda rota da API deve ter cobertura E2E por requisições HTTP à aplicação em execução, com acesso a uma instância real do PostgreSQL e sem mocks do servidor ou do banco.
 - Não registre senhas, tokens, dados pessoais ou outros segredos na memória ou no Git.
 
+## Após mesclar um PR na main
+
+- Confirme que o PR foi mesclado na `main` e exclua a branch de origem no GitHub e no checkout local, se existir. Preserve a branch se ela tiver commits posteriores à revisão mesclada ou se outro PR aberto ainda a usar.
+
 ## Ao concluir cada tarefa
 
 - Atualize `PROJECT_MEMORY.md` automaticamente, antes da resposta final, com o estado resultante e as informações relevantes: funcionalidades, arquivos alterados, decisões arquiteturais, bugs pendentes, próximos passos e validações. Registre também descobertas relevantes de tarefas de investigação; quando não houver mudança ou descoberta, indique isso de forma concisa no histórico.
