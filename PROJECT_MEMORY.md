@@ -11,6 +11,7 @@
 - `npm run format` aplica a formatação do Prettier e `npm run format:check` verifica a formatação.
 - `npm ci` instala o hook de pre-commit por meio do script `prepare`. O hook é executado nos commits locais e verifica os arquivos preparados com `git add`.
 - O workflow de GitHub Actions da `main` executa `npm run lint`, `npm run format:check` e `npm test` em jobs independentes nos pull requests. Os jobs de ESLint e Prettier entraram pelo [PR #1](https://github.com/dcgercossimo/chave-aurea/pull/1), e o de Vitest pelo [PR #2](https://github.com/dcgercossimo/chave-aurea/pull/2).
+- O banco local usa PostgreSQL 19.0 no Docker Compose, acessível em `127.0.0.1:5432`. A aplicação ainda não usa o banco.
 
 ## Arquitetura e decisões
 
@@ -19,13 +20,15 @@
 - Prettier 3.10.3 usa as opções padrão. A configuração `eslint-config-prettier/flat` é aplicada após o preset do Next.js para evitar conflitos de regras de estilo. A formatação exclui saídas geradas e conteúdo das skills instaladas.
 - Vitest 4.1.12 é uma dependência de desenvolvimento. A suíte usa o servidor de produção do Next.js em uma porta dinâmica no loopback e encerra o subprocesso no `afterAll`.
 - O Husky 9.1.7 configura `core.hooksPath` como `.husky/_` e executa `.husky/pre-commit` nos commits. O lint-staged 16.4.0 aplica o ESLint aos arquivos JavaScript e TypeScript preparados e o Prettier em modo `--check` aos formatos suportados. As duas verificações chegam ao fim mesmo se uma falhar e bloqueiam o commit quando há erro.
-- A estrutura inicial foi mantida mínima, sem banco de dados, bibliotecas de interface ou configuração adicional. Os requisitos e a persistência ainda não foram definidos.
+- O Compose usa a imagem oficial `postgres:19.0`, o volume `postgres_data` e a verificação de saúde com `pg_isready`. O `.env.development` é versionado com valores padrão para desenvolvimento. O `.env.development.local` é opcional, ignorado pelo Git e tem precedência para valores específicos da máquina. O arquivo local deste checkout tem permissão `600`.
 - O projeto possui licença MIT em `LICENSE`.
 - A memória persistente fica neste arquivo. `AGENTS.md` orienta sua consulta no início das tarefas e sua atualização ao final, além de exigir a verificação do código e do histórico Git. Essa atualização depende do agente seguir as instruções; não há hook ou serviço automático configurado.
 
 ## Arquivos principais
 
 - `README.md`: nome e descrição breve do projeto.
+- `compose.yaml`: serviço PostgreSQL, publicação da porta no loopback e volume de dados.
+- `.env.development`: valores padrão que permitem iniciar o banco após clonar o repositório com `docker compose up -d --wait`.
 - `package.json` e `package-lock.json`: dependências, comandos npm e configuração do lint-staged no manifesto.
 - `.husky/install.mjs` e `.husky/pre-commit`: instalação do hook via `prepare` e execução do lint-staged. A instalação do hook é pulada quando `NODE_ENV=production`.
 - `eslint.config.mjs`: preset de lint do Next.js, integração com Prettier e exclusões para arquivos e diretórios gerados.
@@ -75,3 +78,5 @@
 - 2026-12-18 — Removido da branch `test/ci-broken-home` o commit que retirava o aviso de `app/page.js`. O PR #2 foi atualizado com o título e a descrição da integração com Vitest e segue aberto para revisão. Os dois testes passaram localmente, e ESLint, Prettier e Vitest passaram no CI. [Execução após a remoção](https://github.com/dcgercossimo/chave-aurea/actions/runs/50414276289)
 - 2026-12-18 — Mesclado o PR #2 e sincronizada a `main` local com `origin/main` por fast-forward. O conteúdo local do workflow, README, dependências e testes correspondia ao do merge. Passaram `npm test`, `npm run lint`, `npm run format:check` e `git diff --check`. A branch remota `test/ci-broken-home` permanece disponível e a memória segue com alterações locais.
 - 2026-12-18 — Consolidadas neste arquivo as anotações sobre os workflows, os testes e a sincronização da `main`. Antes da publicação, foi confirmado que a branch de teste remanescente já estava integrada à `main` e que não havia pull requests abertos.
+- 2026-12-18 — Configurado e iniciado o PostgreSQL 19.0 em `compose.yaml`, documentado no `README.md` e adicionado `.env.development` ao `.gitignore`. O Compose reportou o serviço saudável e criou o volume de dados. O `psql` confirmou a versão, o acesso com as credenciais locais e a rejeição de uma senha incorreta em `127.0.0.1:5432`. Validados a configuração do Compose, a formatação dos arquivos alterados e `git diff --check`. A suíte da aplicação não foi executada, pois a mudança se limita ao banco local e à documentação.
+- 2026-12-18 — Preparado `.env.development` para versionamento com valores padrão de desenvolvimento. O Compose passou a carregar também `.env.development.local` quando presente. A senha gerada anteriormente foi preservada nesse arquivo local. A conexão com o banco existente passou, e uma instância temporária com volume novo confirmou o funcionamento com apenas os arquivos compartilhados. O volume temporário foi removido após o teste.

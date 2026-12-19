@@ -17,6 +17,24 @@ Para executar a versão de produção, use `npm run build` e depois `npm start`.
 
 Para executar o lint, os testes e o hook de pre-commit, use Node.js 20.19+ na série 20, 22.13+ na série 22 ou 24+.
 
+## Banco de dados local
+
+O Docker Compose 2.24 ou superior executa o PostgreSQL 19.0 em `127.0.0.1:5432`
+e mantém os dados em um volume gerenciado pelo Docker. O arquivo
+`.env.development` já vem no repositório com os valores padrão para o banco local.
+
+```sh
+docker compose up -d --wait
+```
+
+Use os valores de `POSTGRES_DB`, `POSTGRES_USER` e `POSTGRES_PASSWORD` do arquivo
+para conectar seu cliente. Para personalizar esses valores, coloque as variáveis
+que quer substituir em `.env.development.local`, ignorado pelo Git. O PostgreSQL
+usa essas variáveis na inicialização de um volume novo. Para alterar a senha de
+um banco já inicializado, altere-a também no PostgreSQL.
+
+Para parar o banco e manter os dados, use `docker compose stop`.
+
 ## Formatação
 
 - `npm run format` formata os arquivos do projeto com Prettier.
