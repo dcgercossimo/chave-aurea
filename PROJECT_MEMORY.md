@@ -17,8 +17,9 @@
 ## Arquitetura e decisões
 
 - Next.js 16.5.3 (LTS ativa), React e React DOM 19.3.1, com App Router, componentes de servidor e JavaScript. O projeto usa a série Node.js 26, declarada em `engines.node` no `package.json`.
-- Lint com configuração plana e o preset oficial `eslint-config-next/core-web-vitals` na versão 16.5.3. O projeto usa ESLint 9.39.5, pois `eslint-plugin-import`, `eslint-plugin-jsx-a11y` e `eslint-plugin-react` instalados pelo preset ainda declaram suporte até a versão 9. Essa linha do ESLint está fora de manutenção. As dependências de lint exigem Node.js 20.19+ na série 20, 22.13+ na série 22 ou 24+.
+- Lint com configuração plana, o preset recomendado de `@eslint/js` 9.39.5 para JavaScript e `eslint-config-next/core-web-vitals` 16.5.3. O projeto usa ESLint 9.39.5, pois `eslint-plugin-import`, `eslint-plugin-jsx-a11y` e `eslint-plugin-react` instalados pelo preset ainda declaram suporte até a versão 9. Essa linha do ESLint está fora de manutenção. As dependências de lint exigem Node.js 20.19+ na série 20, 22.13+ na série 22 ou 24+.
 - O preset recomendado de `@vitest/eslint-plugin` 1.6.27 é aplicado aos arquivos `*.test.*` e `*.spec.*` em JavaScript e TypeScript. A versão foi fixada para preservar a compatibilidade do lint com Node.js 20, pois a 1.6.28 declara Node.js 22 ou superior.
+- O ESLint bloqueia métodos de mock, spies, stubs, relógio simulado e importações de `__mocks__` nos arquivos de teste e auxiliares sob `tests/`. O Vitest exige que cada teste execute pelo menos uma asserção com `expect`.
 - Prettier 3.10.3 usa as opções padrão. A configuração `eslint-config-prettier/flat` é aplicada após o preset do Next.js para evitar conflitos de regras de estilo. A formatação exclui saídas geradas e conteúdo das skills instaladas.
 - Vitest 4.1.12 é uma dependência de desenvolvimento. A suíte inicia servidores Next.js de produção em portas dinâmicas no loopback e encerra os subprocessos no `afterAll`. As verificações do status usam HTTP e conexões TCP reais ao PostgreSQL, sem mocks. O `AGENTS.md` exige essa cobertura E2E para toda rota da API.
 - O Husky 9.1.7 configura `core.hooksPath` como `.husky/_` e executa `.husky/pre-commit` nos commits. O lint-staged 16.4.0 aplica o ESLint aos arquivos JavaScript e TypeScript preparados e o Prettier em modo `--check` aos formatos suportados. As duas verificações chegam ao fim mesmo se uma falhar e bloqueiam o commit quando há erro.
@@ -37,6 +38,7 @@
 - `.nvmrc`: seleciona Node.js 26 para `nvm install` e `nvm use`.
 - `.husky/install.mjs` e `.husky/pre-commit`: instalação do hook via `prepare` e execução do lint-staged. A instalação do hook é pulada quando `NODE_ENV=production`.
 - `eslint.config.mjs`: presets de lint do Next.js e do Vitest, integração com Prettier e exclusões para arquivos e diretórios gerados.
+- `vitest.config.mjs`: habilita `expect.requireAssertions` para a suíte.
 - `.prettierrc.json` e `.prettierignore`: configuração de formatação e suas exclusões.
 - `.github/workflows/quality.yml`: jobs `eslint`, `prettier` e `vitest` em pull requests. Todos leem a versão do Node.js de `package.json` por meio de `actions/setup-node@v7.2.0` e instalam as dependências com `npm ci`.
 - `app/layout.js` e `app/page.js`: layout raiz, metadados e página inicial.
