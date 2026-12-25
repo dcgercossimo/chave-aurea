@@ -16,9 +16,11 @@ Estas instruções se aplicam a todo o repositório.
 - Toda rota da API deve ter cobertura E2E por requisições HTTP à aplicação em execução, com acesso a uma instância real do PostgreSQL e sem mocks do servidor ou do banco.
 - Não registre senhas, tokens, dados pessoais ou outros segredos na memória ou no Git.
 
-## Após mesclar um PR na main
+## GitHub Flow
 
-- Confirme que o PR foi mesclado na `main` e exclua a branch de origem no GitHub e no checkout local, se existir. Preserve a branch se ela tiver commits posteriores à revisão mesclada ou se outro PR aberto ainda a usar.
+1. Antes de criar uma branch de trabalho, volte para a `main` e sincronize-a com `origin/main` usando `git pull --ff-only`. Sempre crie a nova branch a partir dessa `main` atualizada.
+2. Faça os commits na branch de trabalho, publique-a e abra um pull request para a `main`. Aguarde as verificações e revisões exigidas antes do merge.
+3. Confirme que o PR foi mesclado na `main`, volte para a `main` e sincronize-a novamente. Exclua a branch de origem no GitHub e no checkout local, se existir. Preserve a branch se ela tiver commits posteriores à revisão mesclada ou se outro PR aberto ainda a usar.
 
 ## Ao concluir cada tarefa
 
