@@ -16,7 +16,7 @@
 
 ## Arquitetura e decisões
 
-- Next.js 16.5.3 (LTS ativa), React e React DOM 19.3.1, com App Router, componentes de servidor e JavaScript. O projeto exige Node.js 20.9 ou superior; a validação foi feita com Node.js 24.22.2.
+- Next.js 16.5.3 (LTS ativa), React e React DOM 19.3.1, com App Router, componentes de servidor e JavaScript. O projeto usa a série Node.js 26, declarada em `engines.node` no `package.json`.
 - Lint com configuração plana e o preset oficial `eslint-config-next/core-web-vitals` na versão 16.5.3. O projeto usa ESLint 9.39.5, pois `eslint-plugin-import`, `eslint-plugin-jsx-a11y` e `eslint-plugin-react` instalados pelo preset ainda declaram suporte até a versão 9. Essa linha do ESLint está fora de manutenção. As dependências de lint exigem Node.js 20.19+ na série 20, 22.13+ na série 22 ou 24+.
 - O preset recomendado de `@vitest/eslint-plugin` 1.6.27 é aplicado aos arquivos `*.test.*` e `*.spec.*` em JavaScript e TypeScript. A versão foi fixada para preservar a compatibilidade do lint com Node.js 20, pois a 1.6.28 declara Node.js 22 ou superior.
 - Prettier 3.10.3 usa as opções padrão. A configuração `eslint-config-prettier/flat` é aplicada após o preset do Next.js para evitar conflitos de regras de estilo. A formatação exclui saídas geradas e conteúdo das skills instaladas.
@@ -34,10 +34,11 @@
 - `compose.yaml`: serviço PostgreSQL, publicação da porta no loopback e volume de dados.
 - `.env.development`: valores padrão que permitem iniciar o banco após clonar o repositório com `docker compose up -d --wait`.
 - `package.json` e `package-lock.json`: dependências, comandos npm e configuração do lint-staged no manifesto.
+- `.nvmrc`: seleciona Node.js 26 para `nvm install` e `nvm use`.
 - `.husky/install.mjs` e `.husky/pre-commit`: instalação do hook via `prepare` e execução do lint-staged. A instalação do hook é pulada quando `NODE_ENV=production`.
 - `eslint.config.mjs`: presets de lint do Next.js e do Vitest, integração com Prettier e exclusões para arquivos e diretórios gerados.
 - `.prettierrc.json` e `.prettierignore`: configuração de formatação e suas exclusões.
-- `.github/workflows/quality.yml`: jobs `eslint`, `prettier` e `vitest` em pull requests, cada um com Node.js 24, `npm ci`, `actions/checkout@v7.0.1` e `actions/setup-node@v7.2.0`.
+- `.github/workflows/quality.yml`: jobs `eslint`, `prettier` e `vitest` em pull requests. Todos leem a versão do Node.js de `package.json` por meio de `actions/setup-node@v7.2.0` e instalam as dependências com `npm ci`.
 - `app/layout.js` e `app/page.js`: layout raiz, metadados e página inicial.
 - `app/api/v1/status/route.js`: consulta e resposta do status do PostgreSQL.
 - `tests/routes.test.mjs`: testes HTTP de produção da home, do 404 e do status da API, com verificação direta dos valores e conexões do PostgreSQL.
@@ -101,3 +102,4 @@
 - 2026-12-21 — Após a correção informada pelo usuário, duas chamadas à rota de produção retornaram HTTP 200, horários atuais em UTC e `Cache-Control: no-store`. O JSON indicou PostgreSQL 19.0, limite de 901 conexões e 5 abertas nas duas consultas. A validação foi feita por HTTP no domínio público.
 - 2026-12-24 — Atualizado o `AGENTS.md` com o GitHub Flow. Novas branches partem da `main` sincronizada com `origin/main`. Após o merge, a `main` é sincronizada novamente e a branch de origem é excluída local e remotamente, respeitando as proteções existentes. O PR #7 foi mesclado após aprovação dos checks de ESLint, Prettier, Vitest e Vercel. A `main` local foi sincronizada e a branch `docs/github-flow` foi excluída no checkout e no GitHub.
 - 2026-12-24 — Definida no `AGENTS.md` a regra de manter `PROJECT_MEMORY.md` atualizado na cópia local e na `main` do GitHub pelo fluxo de PRs. As anotações locais pendentes foram incluídas na atualização. A formatação dos dois arquivos e `git diff --check` passaram.
+- 2026-12-24 — Fixada a série Node.js 26 no manifesto e no lockfile. Os três jobs de qualidade leem a versão do `package.json`. Adicionado `.nvmrc` e configurado o alias local `default` do nvm para a série 26. Com Node.js 26.15.1, passaram `npm ci`, ESLint, Prettier e os seis testes HTTP com PostgreSQL real.
