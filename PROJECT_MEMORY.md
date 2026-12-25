@@ -1,6 +1,6 @@
 # Memória do projeto Chave Áurea
 
-Última atualização: 2026-12-18. Esta memória é um ponto de partida para futuras sessões; confirme o estado atual no código e no Git antes de agir.
+Última atualização: 2026-12-24. Esta memória é um ponto de partida para futuras sessões; confirme o estado atual no código e no Git antes de agir.
 
 ## Objetivo e estado atual
 
@@ -12,7 +12,7 @@
 - `npm ci` instala o hook de pre-commit por meio do script `prepare`. O hook é executado nos commits locais e verifica os arquivos preparados com `git add`.
 - O workflow de GitHub Actions da `main` executa `npm run lint`, `npm run format:check` e `npm test` em jobs independentes nos pull requests. Os jobs de ESLint e Prettier entraram pelo [PR #1](https://github.com/dcgercossimo/chave-aurea/pull/1), e o de Vitest pelo [PR #2](https://github.com/dcgercossimo/chave-aurea/pull/2).
 - O banco local usa PostgreSQL 19.0 no Docker Compose, acessível em `127.0.0.1:5432`. A rota `GET /api/v1/status` retorna a data e hora da consulta em UTC, a versão do servidor, o limite de conexões e a contagem de conexões de clientes da instância, incluindo as ociosas.
-- A rota de status está disponível em [produção](https://chave-aurea.vercel.app/api/v1/status). A validação após o merge do PR #5 retornou HTTP 200 e confirmou PostgreSQL 18.7 no ambiente de produção.
+- A rota de status está disponível em [produção](https://chave-aurea.vercel.app/api/v1/status). A última validação, em 2026-12-21, retornou HTTP 200 em duas chamadas, com PostgreSQL 19.0.
 
 ## Arquitetura e decisões
 
@@ -25,7 +25,7 @@
 - O Compose usa a imagem oficial `postgres:19.0`, o volume `postgres_data` e a verificação de saúde com `pg_isready`. O `.env.development` é versionado com valores padrão para desenvolvimento. O `.env.development.local` é opcional, ignorado pelo Git e tem precedência para valores específicos da máquina. O arquivo local deste checkout tem permissão `600`.
 - A rota de status usa um pool do `pg` e consulta o banco a cada requisição. `DATABASE_URL`, quando definida, tem precedência sobre as variáveis `POSTGRES_*` e habilita TLS por padrão e channel binding quando oferecido pelo servidor. As opções TLS explícitas da URL são interpretadas pelo driver. A contagem de toda a instância requer acesso ao papel `pg_read_all_stats`. Falhas de consulta ou falta desse acesso resultam em HTTP 503.
 - O projeto possui licença MIT em `LICENSE`.
-- A memória persistente fica neste arquivo. `AGENTS.md` orienta sua consulta no início das tarefas e sua atualização ao final, além de exigir a verificação do código e do histórico Git. Essa atualização depende do agente seguir as instruções; não há hook ou serviço automático configurado.
+- A memória persistente fica neste arquivo. `AGENTS.md` orienta sua consulta no início das tarefas e sua atualização ao final, além de exigir a verificação do código e do histórico Git. A atualização é versionada no PR da tarefa ou em um PR próprio quando apenas a memória muda. Após o merge, a cópia local deve corresponder à de `origin/main`.
 - Após confirmar o merge de um PR na `main`, o `AGENTS.md` orienta excluir a branch de origem no GitHub e no checkout local. Branches com commits posteriores à revisão mesclada ou usadas por outro PR aberto devem ser preservadas.
 
 ## Arquivos principais
@@ -49,7 +49,7 @@
 
 ## Bugs e limitações conhecidos
 
-- Nenhum bug de aplicação foi confirmado; a ausência de bugs não foi demonstrada.
+- O incidente anterior de HTTP 503 com `ENOTFOUND` em produção deixou de se reproduzir após a correção informada pelo usuário. A causa específica no runtime e a alteração de configuração aplicada não foram verificadas.
 - Funcionalidades, regras de negócio e critérios de aceitação para o registro de sessão ainda precisam ser definidos.
 
 ## Próximos passos
@@ -94,3 +94,10 @@
 - 2026-12-18 — Consolidada a documentação da rota de status e da validação em produção. A comparação com a `main` remota confirmou que apenas `PROJECT_MEMORY.md` precisava ser publicado. A formatação e `git diff --check` passaram.
 - 2026-12-18 — Sincronizada a `main` local com `origin/main`, preservando o conteúdo do checkout. As branches `chore/local-postgres-development` e `test/ci-broken-status-vitest` foram removidas após verificação de que seus commits já estavam na `main`. Naquele momento, o GitHub mantinha `main` e `docs/postgres-status-project-memory`, vinculada ao [PR #6](https://github.com/dcgercossimo/chave-aurea/pull/6). Validadas as referências Git e as diferenças locais, restritas ao `PROJECT_MEMORY.md`.
 - 2026-12-18 — Adicionada ao PR #6 a regra no `AGENTS.md` para excluir a branch de origem após o merge na `main`, com proteção para commits posteriores e outros PRs abertos. O Prettier e `git diff --check` passaram para os arquivos de documentação.
+- 2026-12-18 — Investigada a rota `/api/v1/status` no deploy da `main` após o PR #6. Quatro requisições de produção responderam 503, enquanto a home respondeu 200. A rota permaneceu idêntica à do deploy anterior e os seis testes locais passaram, incluindo a reprodução de 503 para banco inexistente e falta de acesso a `pg_read_all_stats`. Os logs de execução da Vercel exigiram autenticação. O código específico da falha de produção ainda precisa ser verificado. A investigação não alterou a rota nem o banco.
+- 2026-12-18 — O log de produção compartilhado pelo usuário revelou `ENOTFOUND` no deploy após o PR #6. Uma nova requisição retornou HTTP 503, e um teste local com hostname reservado inválido reproduziu o mesmo código e a mesma resposta. A validação do DNS do endereço configurado em Production depende de conhecer apenas o hostname. Nenhuma credencial, configuração de produção ou código da rota foi alterado.
+- 2026-12-18 — Validado o hostname informado para o Neon nos resolvedores do sistema, Google e Cloudflare. A porta PostgreSQL negociou TLS 1.3 com certificado verificado, sem autenticação. O parser do `pg` extraiu o hostname correto da URL pura e extraiu `base` com aspas literais ou com o prefixo da linha `.env`. Um servidor Next.js local com o valor entre aspas reproduziu o HTTP 503 e o `ENOTFOUND`. Produção continuou respondendo 503. Falta confirmar no ambiente Production se o valor foi salvo com a sintaxe de `.env` e qual valor entrou no deploy.
+- 2026-12-19 — Confirmado novo deploy de produção após a reconfiguração da variável, com HTTP 503 persistente. O `pg` local mostrou que a URL pura resolve o DNS com `sslmode=require` ou `sslmode=verify-full`. Com aspas ou prefixo de `.env`, o driver emite o aviso SSL de `require` e tenta resolver `base`, reproduzindo a sequência do log. O aviso é independente da falha de DNS. O hostname efetivamente tentado no runtime segue sem confirmação. [Novo deploy](https://vercel.com/dcgercossimos-projects/chave-aurea/D4cxk6iw5ASRxN2idNFDgm7aytcd)
+- 2026-12-21 — Após a correção informada pelo usuário, duas chamadas à rota de produção retornaram HTTP 200, horários atuais em UTC e `Cache-Control: no-store`. O JSON indicou PostgreSQL 19.0, limite de 901 conexões e 5 abertas nas duas consultas. A validação foi feita por HTTP no domínio público.
+- 2026-12-24 — Atualizado o `AGENTS.md` com o GitHub Flow. Novas branches partem da `main` sincronizada com `origin/main`. Após o merge, a `main` é sincronizada novamente e a branch de origem é excluída local e remotamente, respeitando as proteções existentes. O PR #7 foi mesclado após aprovação dos checks de ESLint, Prettier, Vitest e Vercel. A `main` local foi sincronizada e a branch `docs/github-flow` foi excluída no checkout e no GitHub.
+- 2026-12-24 — Definida no `AGENTS.md` a regra de manter `PROJECT_MEMORY.md` atualizado na cópia local e na `main` do GitHub pelo fluxo de PRs. As anotações locais pendentes foram incluídas na atualização. A formatação dos dois arquivos e `git diff --check` passaram.
