@@ -25,6 +25,7 @@ Estas instruções se aplicam a todo o repositório.
 ## Ao concluir cada tarefa
 
 - Atualize `PROJECT_MEMORY.md` automaticamente, antes da resposta final, com o estado resultante e as informações relevantes: funcionalidades, arquivos alterados, decisões arquiteturais, bugs pendentes, próximos passos e validações. Registre também descobertas relevantes de tarefas de investigação; quando não houver mudança ou descoberta, indique isso de forma concisa no histórico.
+- Mantenha `PROJECT_MEMORY.md` atualizado no checkout local e na `main` do GitHub. Inclua a atualização no PR da tarefa antes do merge. Se a tarefa gerar apenas uma atualização da memória, abra um PR para esse arquivo. Após o merge, sincronize a `main` local e confirme que o arquivo corresponde ao de `origin/main`.
 - Mantenha o estado atual preciso: revise ou remova informações superadas, diferencie fatos verificados de hipóteses e não apresente bugs ou funcionalidades não confirmados como fatos.
 - Acrescente uma entrada breve e datada ao histórico da memória, com arquivos relevantes e resultado. Não invente hashes de commits; use o histórico do Git para detalhes completos e evite duplicá-lo.
 - Informe ao usuário o que foi feito e as limitações ou verificações relevantes.
